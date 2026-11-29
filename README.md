@@ -65,3 +65,19 @@ Question IDs created during import are namespaced by subject, preventing identic
 
 ## Safe QBank import
 Imports now preview the number of valid, new, duplicate, and invalid questions before saving. Duplicate detection checks both question IDs and normalized question text plus option content, including duplicates within the same import. Existing questions and study progress are preserved; duplicate records are skipped.
+
+
+## PWA installation and Android APK
+- The web app is configured as an installable PWA with 192px and 512px icons, maskable icon metadata, standalone display, and service-worker precaching.
+- Deploy the files to GitHub Pages over HTTPS, then open the canonical site URL in Chrome on Android and use the browser menu > Install app (or Add to Home screen).
+- To create a proper Android APK/AAB, use PWABuilder at https://www.pwabuilder.com/ with the deployed PWA URL. Choose Android > Generate Package and create a signed package. Keep the signing keystore and passwords private and backed up.
+- For full-screen Trusted Web Activity verification, deploy the generated `assetlinks.json` at the domain root under `/.well-known/assetlinks.json`. Its package name and SHA-256 certificate fingerprint must exactly match the generated APK signing certificate. GitHub Pages supports this only if the repository serves the `.well-known/assetlinks.json` path from the site root; verify the final URL returns the JSON directly.
+- The APK build/signing step is performed by PWABuilder; this repository does not contain a prebuilt APK or signing key.
+
+
+## Confirmed duplicate cleanup
+- Profile > Duplicate Manager scans exact matching question text/options/answer within the same subject.
+- Cleanup requires a preview confirmation and a second final confirmation in the app.
+- A pre-cleanup JSON backup download is triggered before deletion.
+- The most complete duplicate record is retained, prioritising an attached image and explanation. Attempt records are merged where possible; bookmark and flag references are remapped.
+- Near-duplicates with different wording are not automatically deleted. Review the backup before cleanup and keep it safe.

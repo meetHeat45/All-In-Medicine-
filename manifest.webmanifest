@@ -1,12 +1,40 @@
 {
-  "name": "AIM QBank — All In Medicine",
-  "short_name": "AIM QBank",
+  "name": "All In Medicine \u2014 AIM",
+  "short_name": "AIM",
+  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "orientation": "any",
   "background_color": "#f5f7fa",
   "theme_color": "#142b4a",
-  "description": "Mobile-first MBBS and NEET PG question practice, revision and performance tracking.",
-  "categories": ["education", "medical"]
+  "description": "MBBS and NEET PG question bank, revision and performance tracking.",
+  "categories": [
+    "education",
+    "medical"
+  ],
+  "icons": [
+    {
+      "src": "icons/aim-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/aim-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/aim-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
 }

@@ -1,5 +1,5 @@
-const CACHE='aim-v1.0-duplicate-manager';
-const ASSETS=['./','./index.html','./manifest.webmanifest'];
+const CACHE='aim-v1.2-confirmed-dedup-cleanup';
+const ASSETS=['./','./index.html','./manifest.webmanifest','./icons/aim-icon-192.png','./icons/aim-icon-512.png','./apple-touch-icon.png'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{const cache=await caches.open(CACHE);try{await cache.addAll(ASSETS)}catch(e){console.warn('Some app-shell assets could not be precached',e)}await self.skipWaiting()})()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{const keys=await caches.keys();await Promise.all(keys.filter(k=>k.startsWith('aim-qbank-shell-')&&k!==CACHE).map(k=>caches.delete(k)));await self.clients.claim()})()));
 self.addEventListener('fetch',event=>{if(event.request.method!=='GET')return;const url=new URL(event.request.url);if(url.origin!==self.location.origin)return;event.respondWith((async()=>{const cache=await caches.open(CACHE);const cached=await cache.match(event.request);try{const response=await fetch(event.request);if(response.ok)cache.put(event.request,response.clone());return response}catch(e){return cached||Response.error()}})())});
