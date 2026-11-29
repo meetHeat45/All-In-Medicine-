@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#142b4a"><meta name="description" content="AIM QBank — focused MBBS MCQ practice by subject and topic.">
+<link rel="manifest" href="manifest.webmanifest">
+<title>AIM QBank</title>
+<style>
+:root{--navy:#142b4a;--teal:#168b88;--ink:#182433;--muted:#6b7785;--line:#e5eaf0;--bg:#f6f8fa;--white:#fff;--good:#16834b;--bad:#c13b43}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+button,input{font:inherit}button{cursor:pointer}.shell{max-width:1050px;margin:auto;padding:0 20px 40px}
+header{background:var(--white);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.top{max-width:1050px;margin:auto;padding:14px 20px;display:flex;align-items:center;justify-content:space-between}
+.brand{font-weight:800;letter-spacing:.2px;color:var(--navy);font-size:20px}.brand small{display:block;font-size:10px;letter-spacing:1.6px;color:var(--muted);font-weight:650}
+.top-actions{display:flex;gap:8px;align-items:center}.btn{border:1px solid var(--line);background:white;color:var(--navy);border-radius:9px;padding:9px 13px;font-weight:650}.btn.primary{background:var(--navy);border-color:var(--navy);color:white}.btn:disabled{opacity:.45;cursor:not-allowed}
+main{padding-top:28px}.eyebrow{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--teal);font-weight:800}
+h1{font-size:28px;line-height:1.2;margin:5px 0 7px;color:var(--navy)}h2{font-size:19px;margin:0 0 14px;color:var(--navy)}p.sub{margin:0;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:24px 0}
+.stat,.panel,.subject,.topic,.question-card{background:white;border:1px solid var(--line);border-radius:13px}
+.stat{padding:15px}.stat strong{display:block;font-size:24px;color:var(--navy)}.stat span{color:var(--muted);font-size:12px}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:26px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.subject{padding:17px;text-align:left;width:100%;color:inherit}.subject:hover,.topic:hover{border-color:#a9c9c8}
+.subject b{display:block;color:var(--navy);font-size:16px}.subject span{font-size:12px;color:var(--muted)}
+.panel{padding:20px}.crumb{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:13px;margin-bottom:18px}.crumb button{border:0;background:none;color:var(--teal);padding:0}
+.topic-list{display:grid;gap:9px}.topic{padding:13px 15px;display:flex;justify-content:space-between;align-items:center;text-align:left;width:100%;color:var(--ink)}
+.topic small{color:var(--muted)}.topic b{color:var(--navy)}
+.question-card{padding:22px;max-width:800px;margin:auto}
+.qmeta{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-bottom:18px}
+.qtext{font-size:18px;line-height:1.55;font-weight:650;margin:0 0 20px;white-space:pre-wrap}
+.options{display:grid;gap:10px}.option{border:1px solid var(--line);border-radius:10px;padding:13px;text-align:left;background:white;color:var(--ink);display:flex;gap:11px;align-items:flex-start}
+.option .letter{width:25px;height:25px;border-radius:7px;background:#f0f3f6;color:var(--navy);display:grid;place-items:center;font-weight:750;flex:none}
+.option.selected{border-color:var(--teal);background:#f1f9f8}.option.correct{border-color:var(--good);background:#f0faf4}.option.wrong{border-color:var(--bad);background:#fff5f5}
+.feedback{margin-top:16px;padding:14px;border-radius:10px;background:#f5f7f9;color:var(--ink)}.feedback.good{background:#f0faf4}.feedback.bad{background:#fff5f5}
+.explanation{margin-top:9px;color:#465363;white-space:pre-wrap}.qactions{display:flex;justify-content:space-between;gap:10px;margin-top:20px}
+.empty{padding:24px;text-align:center;color:var(--muted);background:white;border:1px dashed #cbd4de;border-radius:12px}
+.hidden{display:none!important}.progressbar{height:7px;background:#edf1f4;border-radius:8px;overflow:hidden;margin-top:8px}.progressbar i{display:block;height:100%;background:var(--teal)}
+input[type=file]{display:none}.filelabel{display:inline-block}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:35px 0 10px}
+@media(max-width:600px){.shell{padding:0 14px 28px}.top{padding:12px 14px}.brand{font-size:18px}.stats{gap:8px}.stat{padding:12px}.stat strong{font-size:20px}h1{font-size:25px}.question-card{padding:17px}.qtext{font-size:17px}.top-actions .btn{padding:8px 9px;font-size:12px}}
+</style>
+</head>
+<body>
+<header><div class="top"><div class="brand">AIM QBank<small>ALL IN MEDICINE</small></div><div class="top-actions">
+<label class="btn filelabel" for="importFile">Import QBank</label><input id="importFile" type="file" accept=".zip,.json,application/json,application/zip">
+<button class="btn" id="homeBtn">Home</button></div></div></header>
+<div class="shell"><main>
+<section id="homeView">
+<div class="eyebrow">Focused practice</div><h1>Choose a subject.</h1><p class="sub">Practice MCQs topic by topic. Your progress is saved on this device.</p>
+<div class="stats"><div class="stat"><strong id="totalStat">0</strong><span>Questions available</span></div><div class="stat"><strong id="attemptStat">0</strong><span>Questions attempted</span></div><div class="stat"><strong id="accuracyStat">—</strong><span>Accuracy</span></div></div>
+<div class="section-head"><h2>Subjects</h2></div><div id="subjectGrid" class="grid"></div>
+<div id="emptyHome" class="empty hidden">No question bank imported yet. Import your subject ZIP or JSON file to begin.</div>
+</section>
+<section id="topicView" class="hidden"><div class="crumb"><button id="backSubjects">Subjects</button><span>/</span><span id="subjectCrumb"></span></div>
+<div class="eyebrow">Subject</div><h1 id="subjectTitle"></h1><p class="sub">Choose a topic to start solving MCQs.</p>
+<div class="section-head"><h2>Topics</h2></div><div id="topicList" class="topic-list"></div></section>
+<section id="practiceView" class="hidden"><div class="crumb"><button id="backTopics">Topics</button><span>/</span><span id="practiceCrumb"></span></div>
+<div class="question-card"><div class="qmeta"><span id="qCounter"></span><span id="qProgress"></span></div><div class="progressbar"><i id="qProgressBar"></i></div>
+<p class="qtext" id="questionText"></p><div class="options" id="options"></div><div id="feedback" class="feedback hidden"></div>
+<div class="qactions"><button class="btn" id="quitBtn">Back to topics</button><button class="btn primary" id="submitBtn" disabled>Check answer</button><button class="btn primary hidden" id="nextBtn">Next question</button></div></div></section>
+<section id="importView" class="hidden"></section>
+</main><footer>AIM QBank · Your practice and progress stay on this device.</footer></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+const STORE='aim_qbank_v1';
+let db=load(), current={subject:'',topic:'',items:[],index:0,selected:null,checked:false};
+function load(){try{return JSON.parse(localStorage.getItem(STORE))||{questions:[],attempts:{}}}catch(e){return {questions:[],attempts:{}}}}
+function save(){localStorage.setItem(STORE,JSON.stringify(db))}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function norm(q,source){
+ const opts=q.options||q.choices||q.answers||[];
+ let options=Array.isArray(opts)?opts.map((o,i)=>typeof o==='string'?{label:o,value:String.fromCharCode(65+i)}:{label:o.label??o.text??o.option??'',value:String(o.value??o.id??String.fromCharCode(65+i))}):Object.entries(opts).map(([k,v])=>({label:typeof v==='string'?v:(v.label??v.text??''),value:k}));
+ let correct=q.correctAnswer??q.correct_answer??q.answer??q.correct??q.key??'';
+ if(Array.isArray(correct))correct=correct[0];
+ let answer=String(correct);
+ if(/^[1-4]$/.test(answer))answer=String.fromCharCode(64+Number(answer));
+ const match=options.find(o=>o.value.toLowerCase()===answer.toLowerCase()||o.label.toLowerCase()===answer.toLowerCase());
+ return {id:String(q.id??q.questionId??(source+'-'+Math.random().toString(36).slice(2))),subject:String(q.subject??q.subjectName??'Uncategorized'),topic:String(q.topic??q.chapter??q.subtopic??'General'),question:String(q.question??q.stem??q.text??''),options,answer:match?.value??answer,explanation:String(q.explanation??q.solution??q.rationale??''),image:q.image??q.imageUrl??null};
+}
+function extractQuestions(obj,source){
+ if(Array.isArray(obj))return obj;
+ if(Array.isArray(obj.questions))return obj.questions;
+ if(Array.isArray(obj.data))return obj.data;
+ if(obj.subjects&&typeof obj.subjects==='object')return Object.entries(obj.subjects).flatMap(([subject,topics])=>Object.entries(topics).flatMap(([topic,qs])=>(Array.isArray(qs)?qs:qs.questions||[]).map(q=>({...q,subject:q.subject||subject,topic:q.topic||topic}))));
+ return [];
+}
+async function importFile(file){
+ let jsonFiles=[];
+ if(file.name.toLowerCase().endsWith('.json'))jsonFiles=[{name:file.name,text:await file.text()}];
+ else if(file.name.toLowerCase().endsWith('.zip')){
+   if(!window.JSZip){alert('ZIP reader could not load. Connect to the internet and reload, or import JSON files.');return}
+   const zip=await JSZip.loadAsync(file);
+   for(const [name,entry] of Object.entries(zip.files)){if(!entry.dir&&name.toLowerCase().endsWith('.json'))jsonFiles.push({name,text:await entry.async('text')})}
+ } else {alert('Please select a ZIP or JSON file.');return}
+ let incoming=[];
+ for(const f of jsonFiles){try{const parsed=JSON.parse(f.text);incoming.push(...extractQuestions(parsed,f.name).map(q=>norm(q,f.name)))}catch(e){console.warn('Could not parse',f.name,e)}}
+ incoming=incoming.filter(q=>q.question&&q.options.length>=2&&q.answer);
+ if(!incoming.length){alert('No usable questions found. The importer currently expects JSON question records with a question, options and correct answer. See README for the supported format.');return}
+ const known=new Set(db.questions.map(q=>q.id));let added=0;
+ for(const q of incoming){if(!known.has(q.id)){db.questions.push(q);known.add(q.id);added++}}
+ save();render();alert(`Imported ${added} new questions. ${incoming.length-added} duplicates skipped.`);
+}
+function show(id){['homeView','topicView','practiceView'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id))}
+function stats(){let qs=db.questions, attempts=Object.values(db.attempts),correct=attempts.filter(a=>a.correct).length;document.getElementById('totalStat').textContent=qs.length;document.getElementById('attemptStat').textContent=attempts.length;document.getElementById('accuracyStat').textContent=attempts.length?Math.round(correct/attempts.length*100)+'%':'—'}
+function render(){stats();let groups=[...new Set(db.questions.map(q=>q.subject))].sort();let grid=document.getElementById('subjectGrid');grid.innerHTML=groups.map(s=>{let qs=db.questions.filter(q=>q.subject===s);let attempted=qs.filter(q=>db.attempts[q.id]).length;return `<button class="subject" data-sub="${esc(s)}"><b>${esc(s)}</b><span>${qs.length} questions · ${attempted} attempted</span></button>`}).join('');document.getElementById('emptyHome').classList.toggle('hidden',groups.length>0);grid.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>openSubject(b.dataset.sub));}
+function openSubject(s){current.subject=s;document.getElementById('subjectTitle').textContent=s;document.getElementById('subjectCrumb').textContent=s;let topics=[...new Set(db.questions.filter(q=>q.subject===s).map(q=>q.topic))].sort();let list=document.getElementById('topicList');list.innerHTML=topics.map(t=>{let qs=db.questions.filter(q=>q.subject===s&&q.topic===t);let done=qs.filter(q=>db.attempts[q.id]).length;return `<button class="topic" data-topic="${esc(t)}"><span><b>${esc(t)}</b><br><small>${qs.length} questions · ${done} attempted</small></span><span>›</span></button>`}).join('');list.querySelectorAll('[data-topic]').forEach(b=>b.onclick=()=>startTopic(b.dataset.topic));show('topicView')}
+function startTopic(t){current.topic=t;current.items=db.questions.filter(q=>q.subject===current.subject&&q.topic===t);current.index=0;renderQuestion();show('practiceView')}
+function renderQuestion(){let q=current.items[current.index];current.selected=null;current.checked=false;document.getElementById('practiceCrumb').textContent=current.topic;document.getElementById('qCounter').textContent=`${current.subject} · ${current.topic}`;document.getElementById('qProgress').textContent=`${current.index+1} / ${current.items.length}`;document.getElementById('qProgressBar').style.width=((current.index+1)/current.items.length*100)+'%';document.getElementById('questionText').textContent=q.question;let opts=document.getElementById('options');opts.innerHTML=q.options.map((o,i)=>`<button class="option" data-value="${esc(o.value)}"><span class="letter">${String.fromCharCode(65+i)}</span><span>${esc(o.label)}</span></button>`).join('');opts.querySelectorAll('.option').forEach(b=>b.onclick=()=>{if(current.checked)return;current.selected=b.dataset.value;opts.querySelectorAll('.option').forEach(x=>x.classList.toggle('selected',x===b));document.getElementById('submitBtn').disabled=false});document.getElementById('feedback').className='feedback hidden';document.getElementById('submitBtn').classList.remove('hidden');document.getElementById('submitBtn').disabled=true;document.getElementById('nextBtn').classList.add('hidden')}
+function checkAnswer(){if(current.selected===null)return;let q=current.items[current.index],correct=current.selected===q.answer;current.checked=true;db.attempts[q.id]={correct,selected:current.selected,at:Date.now()};save();document.querySelectorAll('.option').forEach(b=>{if(b.dataset.value===q.answer)b.classList.add('correct');else if(b.dataset.value===current.selected)b.classList.add('wrong')});let f=document.getElementById('feedback');f.className='feedback '+(correct?'good':'bad');f.innerHTML=`<b>${correct?'Correct':'Incorrect'}</b>${q.explanation?`<div class="explanation">${esc(q.explanation)}</div>`:''}`;document.getElementById('submitBtn').classList.add('hidden');document.getElementById('nextBtn').classList.remove('hidden');document.getElementById('nextBtn').textContent=current.index===current.items.length-1?'Finish topic':'Next question';}
+function next(){if(current.index<current.items.length-1){current.index++;renderQuestion()}else{openSubject(current.subject);}}
+document.getElementById('importFile').addEventListener('change',e=>{if(e.target.files[0])importFile(e.target.files[0]);e.target.value=''});
+document.getElementById('homeBtn').onclick=()=>show('homeView');document.getElementById('backSubjects').onclick=()=>show('homeView');document.getElementById('backTopics').onclick=()=>openSubject(current.subject);document.getElementById('quitBtn').onclick=()=>openSubject(current.subject);document.getElementById('submitBtn').onclick=checkAnswer;document.getElementById('nextBtn').onclick=next;
+render();
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script></body></html>

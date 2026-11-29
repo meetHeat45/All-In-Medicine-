@@ -1,0 +1,9 @@
+{
+  "name": "AIM QBank",
+  "short_name": "AIM QBank",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f6f8fa",
+  "theme_color": "#142b4a",
+  "description": "MBBS MCQ practice by subject and topic."
+}
