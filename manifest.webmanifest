@@ -1,9 +1,12 @@
 {
-  "name": "AIM QBank",
+  "name": "AIM QBank — All In Medicine",
   "short_name": "AIM QBank",
   "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#f6f8fa",
+  "orientation": "any",
+  "background_color": "#f5f7fa",
   "theme_color": "#142b4a",
-  "description": "MBBS MCQ practice by subject and topic."
+  "description": "Mobile-first MBBS and NEET PG question practice, revision and performance tracking.",
+  "categories": ["education", "medical"]
 }
