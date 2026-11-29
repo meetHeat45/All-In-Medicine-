@@ -100,3 +100,10 @@ Imports now preview the number of valid, new, duplicate, and invalid questions b
 - App launch always opens the Home screen; saved practice sessions are not opened automatically.
 - The Home screen Continue studying card reads the saved in-progress session and its Resume button restores the exact saved question position.
 - Choosing a topic from the library starts a fresh session at question 1.
+
+
+## Temporary subject deletion
+- Profile > Temporary subject removal lets the user select and delete one subject deck from this device.
+- Requires two confirmations and starts a pre-deletion JSON backup download.
+- Removes that subject's questions, question-level attempts, bookmarks and flags; filters deleted question IDs from session history and clears a saved resume session if it contains deleted questions.
+- Other subjects and their records are retained. This is a local-device action and does not sync to other devices.
