@@ -61,3 +61,7 @@ JSON may be a root array, `{ "questions": [...] }`, `{ "data": [...] }`, or a su
 This build stores the full question bank and feature state in IndexedDB. The first launch migrates the existing localStorage database into IndexedDB without clearing or overwriting the original localStorage keys. This avoids losing large imports when the combined question banks exceed localStorage quota. Do not clear browser/site data: IndexedDB and localStorage are both browser-local.
 
 Question IDs created during import are namespaced by subject, preventing identical source IDs in different subjects from being treated as duplicates. Import now infers a missing subject from root JSON metadata or the JSON filename (for example, `AIM_Physiology_QBank.json`).
+
+
+## Safe QBank import
+Imports now preview the number of valid, new, duplicate, and invalid questions before saving. Duplicate detection checks both question IDs and normalized question text plus option content, including duplicates within the same import. Existing questions and study progress are preserved; duplicate records are skipped.
