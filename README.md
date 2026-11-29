@@ -44,3 +44,16 @@ Question data and progress stay in browser localStorage on this device. Clearing
 - Only JSON question files inside ZIPs are parsed; TXT/PDF files are not imported.
 - No timer, bookmark, wrong-answer review, random test or progress export in v1.0.
 - Verify answer-key field mapping against the final source dataset before relying on it for exams.
+
+
+## Anatomy QBank compatibility update
+The importer now supports the uploaded Anatomy extraction schema:
+- Root-level JSON array of question records
+- `stem` as the question text
+- `options` as an object keyed A/B/C/D
+- `correct_option` as the answer key
+- `lesson` as the topic (subject defaults to Anatomy)
+- `source_solution_text` / `explanation_from_pdf` as explanation
+- `question_number` as part of a stable question ID
+
+Records without at least two options or without an answer matching an option are skipped and counted in the import summary. The supplied final QC report states 858 retained records; the importer does not silently invent missing options or answers.

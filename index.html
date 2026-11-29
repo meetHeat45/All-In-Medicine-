@@ -68,14 +68,28 @@ function load(){try{return JSON.parse(localStorage.getItem(STORE))||{questions:[
 function save(){localStorage.setItem(STORE,JSON.stringify(db))}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function norm(q,source){
- const opts=q.options||q.choices||q.answers||[];
- let options=Array.isArray(opts)?opts.map((o,i)=>typeof o==='string'?{label:o,value:String.fromCharCode(65+i)}:{label:o.label??o.text??o.option??'',value:String(o.value??o.id??String.fromCharCode(65+i))}):Object.entries(opts).map(([k,v])=>({label:typeof v==='string'?v:(v.label??v.text??''),value:k}));
- let correct=q.correctAnswer??q.correct_answer??q.answer??q.correct??q.key??'';
+ const rawOpts=q.options||q.choices||q.answers||[];
+ let options=Array.isArray(rawOpts)
+   ? rawOpts.map((o,i)=>typeof o==='string'?{label:o,value:String.fromCharCode(65+i)}:{label:o.label??o.text??o.option??'',value:String(o.value??o.id??String.fromCharCode(65+i))})
+   : Object.entries(rawOpts).map(([k,v])=>({label:typeof v==='string'?v:(v.label??v.text??v.option??''),value:String(k)}));
+ let correct=q.correct_option??q.correctOption??q.correctAnswer??q.correct_answer??q.answer??q.correct??q.key??'';
  if(Array.isArray(correct))correct=correct[0];
- let answer=String(correct);
+ let answer=String(correct).trim();
  if(/^[1-4]$/.test(answer))answer=String.fromCharCode(64+Number(answer));
  const match=options.find(o=>o.value.toLowerCase()===answer.toLowerCase()||o.label.toLowerCase()===answer.toLowerCase());
- return {id:String(q.id??q.questionId??(source+'-'+Math.random().toString(36).slice(2))),subject:String(q.subject??q.subjectName??'Uncategorized'),topic:String(q.topic??q.chapter??q.subtopic??'General'),question:String(q.question??q.stem??q.text??''),options,answer:match?.value??answer,explanation:String(q.explanation??q.solution??q.rationale??''),image:q.image??q.imageUrl??null};
+ const lesson=String(q.lesson??q.topic??q.chapter??q.subtopic??'General');
+ const questionNo=q.question_number??q.questionNumber??q.id??'';
+ const stableId='Anatomy-'+lesson+'-Q'+questionNo;
+ return {
+   id:String(q.id??(questionNo?stableId:(source+'-'+Math.random().toString(36).slice(2)))),
+   subject:String(q.subject??q.subjectName??'Anatomy'),
+   topic:lesson,
+   question:String(q.stem??q.question??q.text??''),
+   options,
+   answer:match?.value??answer,
+   explanation:String(q.explanation_from_pdf??q.source_solution_text??q.explanation??q.solution??q.rationale??''),
+   image:q.image??q.imageUrl??q.image_path??null
+ };
 }
 function extractQuestions(obj,source){
  if(Array.isArray(obj))return obj;
@@ -88,17 +102,19 @@ async function importFile(file){
  let jsonFiles=[];
  if(file.name.toLowerCase().endsWith('.json'))jsonFiles=[{name:file.name,text:await file.text()}];
  else if(file.name.toLowerCase().endsWith('.zip')){
-   if(!window.JSZip){alert('ZIP reader could not load. Connect to the internet and reload, or import JSON files.');return}
+   if(!window.JSZip){alert('ZIP reader could not load. Connect to the internet and reload, or import the JSON file directly.');return}
    const zip=await JSZip.loadAsync(file);
    for(const [name,entry] of Object.entries(zip.files)){if(!entry.dir&&name.toLowerCase().endsWith('.json'))jsonFiles.push({name,text:await entry.async('text')})}
  } else {alert('Please select a ZIP or JSON file.');return}
- let incoming=[];
- for(const f of jsonFiles){try{const parsed=JSON.parse(f.text);incoming.push(...extractQuestions(parsed,f.name).map(q=>norm(q,f.name)))}catch(e){console.warn('Could not parse',f.name,e)}}
- incoming=incoming.filter(q=>q.question&&q.options.length>=2&&q.answer);
- if(!incoming.length){alert('No usable questions found. The importer currently expects JSON question records with a question, options and correct answer. See README for the supported format.');return}
- const known=new Set(db.questions.map(q=>q.id));let added=0;
- for(const q of incoming){if(!known.has(q.id)){db.questions.push(q);known.add(q.id);added++}}
- save();render();alert(`Imported ${added} new questions. ${incoming.length-added} duplicates skipped.`);
+ let incoming=[], parsedCount=0;
+ for(const f of jsonFiles){try{const parsed=JSON.parse(f.text);const records=extractQuestions(parsed,f.name);parsedCount+=records.length;incoming.push(...records.map(q=>norm(q,f.name)))}catch(e){console.warn('Could not parse',f.name,e)}}
+ const usable=incoming.filter(q=>q.question&&q.options.length>=2&&q.answer&&q.options.some(o=>o.value===q.answer));
+ const skipped=incoming.length-usable.length;
+ if(!usable.length){alert(`Found ${parsedCount} records, but none had a usable question, at least two options and a matching answer key.`);return}
+ const known=new Set(db.questions.map(q=>q.id));let added=0,duplicates=0;
+ for(const q of usable){if(!known.has(q.id)){db.questions.push(q);known.add(q.id);added++}else duplicates++}
+ save();render();
+ alert(`Import complete.\n\nRecords found: ${parsedCount}\nUsable MCQs: ${usable.length}\nImported: ${added}\nDuplicates skipped: ${duplicates}\nIncomplete/unusable records skipped: ${skipped}`);
 }
 function show(id){['homeView','topicView','practiceView'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id))}
 function stats(){let qs=db.questions, attempts=Object.values(db.attempts),correct=attempts.filter(a=>a.correct).length;document.getElementById('totalStat').textContent=qs.length;document.getElementById('attemptStat').textContent=attempts.length;document.getElementById('accuracyStat').textContent=attempts.length?Math.round(correct/attempts.length*100)+'%':'—'}
