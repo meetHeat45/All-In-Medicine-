@@ -13,7 +13,11 @@ A mobile-first MBBS and NEET PG MCQ practice PWA, with responsive tablet layout.
 - JSON and ZIP (JSON-inside-ZIP) question import
 - Export and merge-based backup restore
 - Local profile name and daily target
-- LocalStorage compatibility with the existing `aim_qbank_v1` database
+- IndexedDB-backed question-bank storage (supports larger banks than the browser's small localStorage quota)
+- Automatic one-time migration from the existing `aim_qbank_v1` and `aim_qbank_features_v1` localStorage data; legacy keys are left untouched
+- Subject-scoped question IDs to prevent collisions between Anatomy, Physiology, Biochemistry and other subjects
+- Subject inference from the JSON root metadata or filename when individual records omit the subject
+- Service worker cache version bumped so the updated app shell is fetched
 - Service worker cache cleanup restricted to AIM QBank's own cache namespace
 
 ## Deploy (Android-friendly)
@@ -51,3 +55,9 @@ JSON may be a root array, `{ "questions": [...] }`, `{ "data": [...] }`, or a su
 - Back from practice returns to the appropriate in-app section; back from a subject's topic list returns to the subject library.
 - Browser/device Back is handled with History API states so it navigates within AIM QBank instead of unexpectedly exiting the app.
 - Updated the app-shell cache version.
+
+
+## Storage and Physiology import fix
+This build stores the full question bank and feature state in IndexedDB. The first launch migrates the existing localStorage database into IndexedDB without clearing or overwriting the original localStorage keys. This avoids losing large imports when the combined question banks exceed localStorage quota. Do not clear browser/site data: IndexedDB and localStorage are both browser-local.
+
+Question IDs created during import are namespaced by subject, preventing identical source IDs in different subjects from being treated as duplicates. Import now infers a missing subject from root JSON metadata or the JSON filename (for example, `AIM_Physiology_QBank.json`).
