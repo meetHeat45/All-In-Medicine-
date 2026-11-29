@@ -66,7 +66,22 @@ $('appBack').onclick=appBack;
 window.addEventListener('popstate',e=>{if(activeView==='libraryView'&&$('libraryBack')&&!(e.state&&e.state.libraryDetail)){$('libraryBack').click();return}if(activeView==='practiceView'){$('exitPractice').click();return}if(activeView==='libraryView'&&$('libraryBack')){$('libraryBack').click();return}let target=e.state&&e.state.aimQbank?e.state.view:'homeView';show(target,false)});
 function fmtExp(raw){const lines=String(raw||'').replace(/\r/g,'').split('\n');let out=[],p=[],ul=[];const fp=()=>{if(p.length){out.push('<p>'+esc(p.join(' '))+'</p>');p=[]}},fu=()=>{if(ul.length){out.push('<ul>'+ul.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>');ul=[]}};for(const x of lines){let s=x.trim();if(!s){fp();fu();continue}let m=s.match(/^(?:[•●▪◦‣·*-]|\d+[.)])\s+(.*)$/);if(m){fp();ul.push(m[1]);continue}if(/^[A-Z][^.!?]{1,85}:$/.test(s)){fp();fu();out.push('<h4>'+esc(s.slice(0,-1))+'</h4>');continue}if(ul.length)fu();p.push(s)}fp();fu();return out.join('')}
 function stableQuestionHash(value){let h=2166136261;for(let i=0;i<value.length;i++){h^=value.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)}
-function norm(q,source,inferredSubject='Anatomy'){let subject=String(q.subject??q.subjectName??inferredSubject??'Anatomy').trim()||'Anatomy';let raw=q.options??q.choices??q.answers??[],opts=Array.isArray(raw)?raw.map((o,i)=>typeof o==='string'?{label:o,value:String.fromCharCode(65+i)}:{label:o.label??o.text??o.option??'',value:String(o.value??o.id??String.fromCharCode(65+i))}):Object.entries(raw).map(([k,v])=>({label:typeof v==='string'?v:(v.label??v.text??v.option??''),value:String(k)}));let c=q.correct_option??q.correctOption??q.correctAnswer??q.correct_answer??q.answer??q.correct??q.key??'';if(Array.isArray(c))c=c[0];let ans=String(c).trim();let match=opts.find(o=>o.value.toLowerCase()===ans.toLowerCase()||o.label.toLowerCase()===ans.toLowerCase());if(!match&&/^[1-4]$/.test(ans)&&opts.every(o=>/^[A-D]$/i.test(o.value)))match=opts[Number(ans)-1];let topic=String(q.lesson??q.topic??q.chapter??q.subtopic??'General');let question=String(q.stem??q.question??q.text??'');let rawId=q.id??q.question_id??q.source_id??'';let signature=duplicateClean(question)+'||'+opts.map(o=>duplicateClean(o.label)).join('|');let stable=rawId?`${subject}::${rawId}`:`${subject}::${topic}::Q${stableQuestionHash(signature)}`;return {id:String(stable),subject,topic,question,options:opts,answer:match?.value??(opts.some(o=>o.value===ans)?ans:''),explanation:String(q.explanation_from_pdf??q.source_solution_text??q.explanation??q.solution??q.rationale??''),image:q.image??q.imageUrl??q.image_path??null,reference:q.reference??q.source??''}}
+function norm(q,source,inferredSubject='Anatomy'){
+ let subject=String(q.subject??q.subjectName??inferredSubject??'Anatomy').trim()||'Anatomy';
+ let raw=q.options??q.choices??q.answers??[],opts=Array.isArray(raw)?raw.map((o,i)=>typeof o==='string'?{label:o,value:String.fromCharCode(65+i)}:{label:String(o.label??o.text??o.option??''),value:String(o.value??o.id??String.fromCharCode(65+i))}):Object.entries(raw).map(([k,v])=>({label:typeof v==='string'?v:String(v.label??v.text??v.option??''),value:String(k)}));
+ let c=q.correct_option??q.correctOption??q.correctAnswer??q.correct_answer??q.answer??q.correct??q.key??'';
+ if(Array.isArray(c))c=c[0];let ans=String(c).trim();
+ const stripAnswerPrefix=x=>String(x??'').trim().replace(/^(?:option\\s*)?([A-D])(?:\\s*[.)\\]:-])?\\s*/i,'$1').trim();
+ const token=stripAnswerPrefix(ans),letter=(token.match(/^([A-D])$/i)||[])[1];
+ let match=opts.find(o=>o.value.toLowerCase()===ans.toLowerCase()||o.label.trim().toLowerCase()===ans.toLowerCase()||o.label.trim().toLowerCase()===token.toLowerCase());
+ if(!match&&letter)match=opts.find((o,i)=>o.value.toUpperCase()===letter.toUpperCase()||i===letter.toUpperCase().charCodeAt(0)-65);
+ if(!match&&/^[1-4]$/.test(ans))match=opts[Number(ans)-1];
+ if(!match){const clean=duplicateClean(ans);if(clean)match=opts.find(o=>duplicateClean(o.label)===clean)}
+ let topic=String(q.lesson??q.topic??q.chapter??q.subtopic??'General'),question=String(q.stem??q.question??q.text??'');
+ let rawId=q.id??q.question_id??q.source_id??'',signature=duplicateClean(question)+'||'+opts.map(o=>duplicateClean(o.label)).join('|');
+ let stable=rawId?`${subject}::${rawId}`:`${subject}::${topic}::Q${stableQuestionHash(signature)}`;
+ return {id:String(stable),subject,topic,question,options:opts,answer:match?.value??'',explanation:String(q.explanation_from_pdf??q.source_solution_text??q.explanation??q.solution??q.rationale??''),image:q.image??q.imageUrl??q.image_path??null,reference:q.reference??q.source??''}
+}
 function extract(obj){let rows=Array.isArray(obj)?obj:Array.isArray(obj.questions)?obj.questions:Array.isArray(obj.data)?obj.data:obj.subjects&&typeof obj.subjects==='object'?Object.entries(obj.subjects).flatMap(([s,topics])=>Object.entries(topics).flatMap(([t,qs])=>(Array.isArray(qs)?qs:qs.questions||[]).map(q=>({...q,subject:q.subject||s,topic:q.topic||t})))):[];let rootSubject=obj&&typeof obj==='object'&&!Array.isArray(obj)?obj.subject||obj.subjectName||'':'';return rows.map(q=>({...q,subject:q.subject||q.subjectName||rootSubject||undefined}))}
 function duplicateClean(s){return String(s??'').normalize('NFKC').toLowerCase().replace(/\u00a0/g,' ').replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/[^\p{L}\p{N}]+/gu,' ').trim().replace(/\s+/g,' ')}
 function answerLabel(q){let a=String(q.answer??q.correct_option??'').trim();let o=(q.options||[]).find(x=>String(x.value).toLowerCase()===a.toLowerCase());return duplicateClean(o?.label??a)}
@@ -113,14 +128,49 @@ try{
    if(image)q.image=image;incoming.push(q);
   }
  }catch(e){console.warn('Skipped invalid JSON',f.name,e)}}
- const usable=incoming.filter(q=>q.question.trim()&&q.options.length>=2&&q.options.every(o=>o.label)&&q.answer&&q.options.some(o=>o.value===q.answer));
+ const classifyImportQuestion=q=>{
+ const issues=[];
+ if(!q.question.trim())issues.push('Missing question text');
+ if(q.options.length!==4)issues.push(`Expected 4 options; found ${q.options.length}`);
+ if(q.options.some(o=>!String(o.label||'').trim()))issues.push('One or more options are blank');
+ if(new Set(q.options.map(o=>String(o.value))).size!==q.options.length)issues.push('Duplicate option values');
+ if(!q.answer||!q.options.some(o=>o.value===q.answer))issues.push('Correct answer could not be mapped');
+ if(!q.explanation.trim())issues.push('Missing explanation');
+ return issues;
+};
+const classified=incoming.map(q=>({q,issues:classifyImportQuestion(q)}));
+const importable=classified.filter(x=>x.q.question.trim()&&x.q.options.length>=2&&x.q.options.every(o=>String(o.label||'').trim())&&x.q.answer&&x.q.options.some(o=>o.value===x.q.answer));
+const usable=importable.map(x=>x.q);
+const issueCounts={fourOptions:classified.filter(x=>x.issues.some(i=>i.startsWith('Expected 4 options'))).length,answer:classified.filter(x=>x.issues.includes('Correct answer could not be mapped')).length,explanation:classified.filter(x=>x.issues.includes('Missing explanation')).length,blank:classified.filter(x=>x.issues.some(i=>i==='Missing question text'||i==='One or more options are blank')).length};
+const issueSamples=classified.filter(x=>x.issues.length).slice(0,8).map(x=>`• ${x.q.id}: ${x.issues.join('; ')}`).join('\\n');
  if(!usable.length){toast(`No usable MCQs found (${incoming.length} records inspected).`);return}
  const subjectFingerprint=q=>duplicateClean(q.subject)+'||'+importFingerprint(q);
  let knownIds=new Map(db.questions.map(q=>[q.id,q])),knownContent=new Map(db.questions.map(q=>[subjectFingerprint(q),q])),accepted=[],imageUpdates=[],duplicateCount=0,imagesLinked=0;
  for(const q of usable){const fp=subjectFingerprint(q),existing=knownIds.get(q.id)||knownContent.get(fp);if(existing){duplicateCount++;if(q.image&&!existing.image){imageUpdates.push([existing,q.image]);imagesLinked++}continue}knownIds.set(q.id,q);knownContent.set(fp,q);accepted.push(q)}
  const skipped=incoming.length-usable.length,imageCount=accepted.filter(q=>q.image).length,linkedCount=imagesLinked;
  if(!accepted.length&&!imagesLinked){toast(`Safe import: 0 new, ${duplicateCount} duplicates, ${skipped} invalid. ${imageWarnings} image references could not be linked.`);return}
- const summary=`Safe import preview\n\nFile: ${file.name}\nValid questions: ${usable.length}\nNew questions to add: ${accepted.length}\nImages included with new questions: ${imageCount}\nImages to attach to existing questions: ${linkedCount}\nDuplicates to skip: ${duplicateCount}\nInvalid records to skip: ${skipped}\nImage references unresolved or over size limit: ${imageWarnings}\n\nDuplicate matching is subject-specific. Existing answers and study progress will be preserved. Continue?`;
+ const summary=`Safe import preview — Phase 2 quality check
+
+File: ${file.name}
+Records inspected: ${incoming.length}
+Structurally importable: ${usable.length}
+New questions to add: ${accepted.length}
+Images included with new questions: ${imageCount}
+Images to attach to existing questions: ${linkedCount}
+Duplicates to skip: ${duplicateCount}
+Not importable (missing stem/options/answer): ${skipped}
+
+Quality flags (questions may still be imported when only non-blocking flags apply):
+Not exactly 4 options: ${issueCounts.fourOptions}
+Unmapped correct answer: ${issueCounts.answer}
+Missing explanation: ${issueCounts.explanation}
+Missing stem/blank option: ${issueCounts.blank}
+Image references unresolved or over size limit: ${imageWarnings}
+
+${issueSamples?`First flagged records:\n${issueSamples}\n`:''}
+No answer will be guessed. Questions with an unmapped answer or missing required structure are excluded. Missing explanations and non-four-option questions are flagged but remain importable when otherwise valid.
+
+Duplicate matching is subject-specific. Existing answers and study progress will be preserved. Continue?`;
  if(!confirm(summary))return;
  const oldQuestions=db.questions.slice(),oldImageValues=imageUpdates.map(([q])=>[q,q.image]);
  try{for(const [q,image] of imageUpdates)q.image=image;db.questions.push(...accepted);await save();renderHome();renderLibrary();toast(`Import complete: ${accepted.length} added, ${linkedCount} existing questions updated with images, ${duplicateCount} duplicates skipped, ${imageWarnings} image references unresolved.`)}catch(e){db.questions=oldQuestions;for(const [q,image] of oldImageValues)q.image=image;throw e}
