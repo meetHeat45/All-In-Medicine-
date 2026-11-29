@@ -40,7 +40,14 @@ JSON may be a root array, `{ "questions": [...] }`, `{ "data": [...] }`, or a su
 - This release is a feature-rich front-end foundation; test thoroughly with a copy of the live data before deploying to a production question bank.
 
 
-## v2.0.1 hotfix
-- Fixed Library subject opening: topic list is no longer immediately overwritten by a subject-grid refresh.
-- Subject cards are rebound after dashboard refresh/import.
-- Library navigation explicitly refreshes the subject list.
+## v2.0.2 responsive layout hotfix
+- Subject cards now use one full-width column on phone-sized screens.
+- Tablet layouts use two columns; wide desktop layouts use three.
+- Service-worker cache version bumped so deployed clients can receive the CSS fix.
+
+
+## v2.0.3 in-app back navigation
+- Added a responsive back arrow in the app header on every non-home screen.
+- Back from practice returns to the appropriate in-app section; back from a subject's topic list returns to the subject library.
+- Browser/device Back is handled with History API states so it navigates within AIM QBank instead of unexpectedly exiting the app.
+- Updated the app-shell cache version.
