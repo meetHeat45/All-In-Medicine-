@@ -61,37 +61,3 @@ JSON may be a root array, `{ "questions": [...] }`, `{ "data": [...] }`, or a su
 This build stores the full question bank and feature state in IndexedDB. The first launch migrates the existing localStorage database into IndexedDB without clearing or overwriting the original localStorage keys. This avoids losing large imports when the combined question banks exceed localStorage quota. Do not clear browser/site data: IndexedDB and localStorage are both browser-local.
 
 Question IDs created during import are namespaced by subject, preventing identical source IDs in different subjects from being treated as duplicates. Import now infers a missing subject from root JSON metadata or the JSON filename (for example, `AIM_Physiology_QBank.json`).
-
-## Image-based QBank import (AIM Image Support v1.0)
-
-AIM supports importing a ZIP containing one or more question-bank JSON files and image assets (`.png`, `.jpg`, `.jpeg`, `.webp`, `.gif`, `.avif`). Images are stored as blobs in the existing AIM IndexedDB database (`images` object store); the database upgrade is additive and does not clear the existing `state` store, questions, attempts, bookmarks, or history.
-
-### Recommended ZIP layout
-
-```text
-AIM_Subject_QBank.zip
-├── questions.json
-└── images/
-    ├── Q001.jpg
-    └── Q002-ECG.png
-```
-
-A question can reference one or more images using `images` (preferred) or the legacy single `image` / `imageUrl` / `image_path` field. Each `images` entry can be a path string or an object with `src` (or `path` / `url`) and optional `caption` / `alt`.
-
-```json
-{
-  "id": "CARDIO-001",
-  "subject": "Medicine",
-  "question": "Identify the ECG finding.",
-  "options": ["A", "B", "C", "D"],
-  "correctAnswer": "B",
-  "explanation": "Source explanation",
-  "images": [
-    { "src": "images/Q002-ECG.png", "caption": "12-lead ECG" }
-  ]
-}
-```
-
-Absolute `https://` and `data:image/...` references remain supported. Relative paths are resolved against files in the same ZIP (including a basename fallback). Tapping an image opens it in a separate browser tab for closer inspection. Backup export now includes referenced imported image assets; backup restore merges them without clearing existing records.
-
-**Important:** ZIP parsing currently uses the existing JSZip CDN dependency, so the library must have loaded at least once while online before ZIP import. Direct JSON imports with external image URLs do not require ZIP parsing. For fully offline first-time ZIP import, JSZip should later be bundled locally.
