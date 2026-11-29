@@ -89,3 +89,8 @@ Imports now preview the number of valid, new, duplicate, and invalid questions b
 - The active session question sequence, current index, answers, and explanation state are saved locally and restored on app reopen/refresh.
 - Completed sessions clear the resume point. Exiting an unfinished session preserves it for the next launch.
 - Exam mode retains delayed feedback until test submission.
+
+
+## Session resume fix
+- Re-entering the same subject/topic after exiting practice now restores the saved question position, answers, and explanation state instead of starting at question 1.
+- Starting a different topic or question sequence starts a new session; existing saved resume state is not applied to a different topic.
