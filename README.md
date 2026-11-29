@@ -38,3 +38,9 @@ JSON may be a root array, `{ "questions": [...] }`, `{ "data": [...] }`, or a su
 - Exam results are recorded per question using the current latest-attempt data model; this is not a full immutable attempt-history analytics engine.
 - Streak and accuracy use locally recorded attempts and are device-specific.
 - This release is a feature-rich front-end foundation; test thoroughly with a copy of the live data before deploying to a production question bank.
+
+
+## v2.0.1 hotfix
+- Fixed Library subject opening: topic list is no longer immediately overwritten by a subject-grid refresh.
+- Subject cards are rebound after dashboard refresh/import.
+- Library navigation explicitly refreshes the subject list.

@@ -1,4 +1,4 @@
-const CACHE='aim-qbank-shell-v2';
+const CACHE='aim-qbank-shell-v2.0.1';
 const ASSETS=['./','./index.html','./manifest.webmanifest'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{const cache=await caches.open(CACHE);try{await cache.addAll(ASSETS)}catch(e){console.warn('Some app-shell assets could not be precached',e)}await self.skipWaiting()})()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{const keys=await caches.keys();await Promise.all(keys.filter(k=>k.startsWith('aim-qbank-shell-')&&k!==CACHE).map(k=>caches.delete(k)));await self.clients.claim()})()));
