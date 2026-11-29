@@ -81,3 +81,11 @@ Imports now preview the number of valid, new, duplicate, and invalid questions b
 - A pre-cleanup JSON backup download is triggered before deletion.
 - The most complete duplicate record is retained, prioritising an attached image and explanation. Attempt records are merged where possible; bookmark and flag references are remapped.
 - Near-duplicates with different wording are not automatically deleted. Review the backup before cleanup and keep it safe.
+
+
+## Tutor feedback and session resume
+- In tutor mode, selecting an option immediately marks the selected answer correct/incorrect and highlights the correct option.
+- `Check answer` now reveals the detailed explanation; answer checking and explanation display are separate actions.
+- The active session question sequence, current index, answers, and explanation state are saved locally and restored on app reopen/refresh.
+- Completed sessions clear the resume point. Exiting an unfinished session preserves it for the next launch.
+- Exam mode retains delayed feedback until test submission.
