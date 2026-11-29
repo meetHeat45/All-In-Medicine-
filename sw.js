@@ -1,4 +1,4 @@
-const CACHE='aim-v1.7-phase1-critical-fixes';
+const CACHE='aim-v1.8-progress-recording-fix';
 const ASSETS=['./','./index.html','./manifest.webmanifest','./aim-icon-192.png','./aim-icon-512.png','./apple-touch-icon.png'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{const cache=await caches.open(CACHE);try{await cache.addAll(ASSETS)}catch(e){console.warn('Some app-shell assets could not be precached',e)}await self.skipWaiting()})()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{const keys=await caches.keys();await Promise.all(keys.filter(k=>(k.startsWith('aim-qbank-shell-')||k.startsWith('aim-v1.'))&&k!==CACHE).map(k=>caches.delete(k)));await self.clients.claim()})()));
