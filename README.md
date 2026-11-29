@@ -107,3 +107,11 @@ Imports now preview the number of valid, new, duplicate, and invalid questions b
 - Requires two confirmations and starts a pre-deletion JSON backup download.
 - Removes that subject's questions, question-level attempts, bookmarks and flags; filters deleted question IDs from session history and clears a saved resume session if it contains deleted questions.
 - Other subjects and their records are retained. This is a local-device action and does not sync to other devices.
+
+## Image-aware QBank import and complete subject deletion (v1.6)
+- ZIP imports now read PNG, JPG/JPEG, WebP and GIF assets and embed the matching figure in its question record.
+- Figure matching supports `figure_assets` paths and `source_pdf_pages` using `figures/source_page_###.png` (or root-level `source_page_###.png`).
+- The import preview reports images included with new questions and images that will be attached to existing duplicate questions.
+- Re-importing a question already present can now enrich that record with a missing image without duplicating it or replacing its answer/progress.
+- Deleting a subject removes all its question records (including embedded images), attempt records, bookmarks, flags, matching history and active resume data, plus subject-scoped import metadata when present. Other subjects are retained.
+- A safety backup is downloaded before deletion. Re-importing the deleted subject is treated as a fresh deck because its question IDs and fingerprints are no longer present in the active database.
