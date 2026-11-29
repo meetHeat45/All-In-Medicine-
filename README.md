@@ -94,3 +94,9 @@ Imports now preview the number of valid, new, duplicate, and invalid questions b
 ## Session resume fix
 - Re-entering the same subject/topic after exiting practice now restores the saved question position, answers, and explanation state instead of starting at question 1.
 - Starting a different topic or question sequence starts a new session; existing saved resume state is not applied to a different topic.
+
+
+## Home-first session resume behaviour
+- App launch always opens the Home screen; saved practice sessions are not opened automatically.
+- The Home screen Continue studying card reads the saved in-progress session and its Resume button restores the exact saved question position.
+- Choosing a topic from the library starts a fresh session at question 1.
