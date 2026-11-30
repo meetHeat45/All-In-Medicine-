@@ -61,9 +61,26 @@ function restorePracticeSession(){try{const raw=localStorage.getItem(RESUME_KEY)
 function toast(s){$('toast').textContent=s;$('toast').classList.remove('hidden');clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').classList.add('hidden'),2600)}
 let activeView='homeView', handlingPopState=false;
 function show(id,track=true){if(track&&id!==activeView){history.pushState({aimQbank:true,view:id},'',`#${id}`)}activeView=id;document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('.navitem').forEach(b=>b.classList.toggle('active',b.dataset.view===id));$('topinner').classList.toggle('hasback',id!=='homeView');$('appBack').setAttribute('aria-label',id==='practiceView'?'Exit practice':'Go back');window.scrollTo({top:0,behavior:'smooth'});if(id==='progressView')renderProgress();if(id==='savedView')renderSaved();if(id==='libraryView'&&!$('libraryBack'))renderLibrary()}
-function appBack(){if(activeView==='practiceView'){$('exitPractice').click();return}if(activeView==='libraryView'&&$('libraryBack')){$('libraryBack').click();return}if(activeView!=='homeView'){if(history.state&&history.state.aimQbank)history.back();else show('homeView');return} }
+function appBack(){
+ if(activeView==='practiceView'){$('exitPractice').click();return}
+ if(activeView==='libraryView'){
+  // A subject/topic detail goes back to the subject list; the Library tab itself goes Home.
+  if($('libraryBack')){$('libraryBack').click();history.replaceState({aimQbank:true,view:'libraryView'},'','#libraryView');return}
+  show('homeView',false);history.replaceState({aimQbank:true,view:'homeView'},'','#homeView');return;
+ }
+ if(activeView!=='homeView'){show('homeView',false);history.replaceState({aimQbank:true,view:'homeView'},'','#homeView');return}
+}
 $('appBack').onclick=appBack;
-window.addEventListener('popstate',e=>{if(activeView==='libraryView'&&$('libraryBack')&&!(e.state&&e.state.libraryDetail)){$('libraryBack').click();return}if(activeView==='practiceView'){$('exitPractice').click();return}if(activeView==='libraryView'&&$('libraryBack')){$('libraryBack').click();return}let target=e.state&&e.state.aimQbank?e.state.view:'homeView';show(target,false)});
+window.addEventListener('popstate',e=>{
+ if(activeView==='practiceView'){$('exitPractice').click();return}
+ if(activeView==='libraryView'){
+  if($('libraryBack')){$('libraryBack').click();history.replaceState({aimQbank:true,view:'libraryView'},'','#libraryView');return}
+  show('homeView',false);history.replaceState({aimQbank:true,view:'homeView'},'','#homeView');return;
+ }
+ let target=e.state&&e.state.aimQbank?e.state.view:'homeView';
+ if(target==='libraryView'&&activeView==='libraryView'&&!$('libraryBack'))target='homeView';
+ show(target,false);
+});
 function fmtExp(raw){
  const text=String(raw??'').replace(/\r\n?/g,'\n').replace(/\u00a0/g,' ').trim();
  if(!text)return '';
